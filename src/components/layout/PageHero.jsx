@@ -22,15 +22,15 @@ import './PageHero.css';
 
 const DEEP_SWIMMERS = [
   { color: 'coral', top: '22%', w: 84, dur: 26, delay: -6 },
-  { color: 'glass', top: '36%', w: 62, dur: 31, delay: -14, dir: 'left' },
-  { school: true, color: 'sky', top: '14%', w: 22, count: 9, dur: 40, delay: -22, opacity: 0.85 },
-  { color: 'sand', top: '50%', w: 46, dur: 19, delay: -3 },
+  { extra: true, color: 'glass', top: '36%', w: 62, dur: 31, delay: -14, dir: 'left' },
+  { extra: true, school: true, color: 'sky', top: '14%', w: 22, count: 9, dur: 40, delay: -22, opacity: 0.85 },
+  { extra: true, color: 'sand', top: '50%', w: 46, dur: 19, delay: -3 },
   { turtle: true, top: '42%', w: 130, dur: 58, delay: -36 },
   { color: 'sky', top: '62%', w: 56, dur: 24, delay: -11, dir: 'left' },
-  { school: true, color: 'sand', top: '58%', w: 18, count: 7, dur: 33, delay: -5, dir: 'left' },
+  { extra: true, school: true, color: 'sand', top: '58%', w: 18, count: 7, dur: 33, delay: -5, dir: 'left' },
   { color: 'coral', top: '70%', w: 40, dur: 17, delay: -9 },
-  { color: 'glass', top: '28%', w: 36, dur: 22, delay: -18, dir: 'left', opacity: 0.6 },
-  { color: 'sand', top: '8%', w: 30, dur: 28, delay: -1, opacity: 0.55 },
+  { extra: true, color: 'glass', top: '28%', w: 36, dur: 22, delay: -18, dir: 'left', opacity: 0.6 },
+  { extra: true, color: 'sand', top: '8%', w: 30, dur: 28, delay: -1, opacity: 0.55 },
 ];
 
 const SHALLOW_FISH = [
@@ -120,7 +120,7 @@ export default function PageHero({ variant = 'surface', eyebrow, title, children
             {DEEP_SWIMMERS.map((f, i) => (
               <div
                 key={i}
-                className={`swim ${f.dir === 'left' ? 'swim--left' : ''}`}
+                className={`swim ${f.dir === 'left' ? 'swim--left' : ''} ${f.extra ? 'page-hero__extra' : ''}`}
                 style={{ top: f.top, '--dur': `${f.dur}s`, '--delay': `${f.delay}s`, opacity: f.opacity ?? 1 }}
               >
                 {f.school ? (
@@ -163,7 +163,7 @@ export default function PageHero({ variant = 'surface', eyebrow, title, children
               <Cloud shape="b" style={{ width: 140, opacity: 0.65 }} />
             </div>
             <Sun className="page-hero__sun page-hero__sun--low" />
-            <div className="glide page-hero__flyer" style={{ top: '20%', '--dur': '42s', '--delay': '-8s' }}>
+            <div className="glide page-hero__flyer" style={{ top: '20%', '--dur': '42s', '--delay': '-21s' }}>
               <Flock size={24} count={6} />
             </div>
             <div className="glide glide--left" style={{ top: '40%', '--dur': '50s', '--delay': '-26s' }}>
@@ -178,7 +178,7 @@ export default function PageHero({ variant = 'surface', eyebrow, title, children
             <Island className="page-hero__island" />
             <div className="page-hero__waves" ref={waveBox}>
               <EngineCanvas Engine={WaveSurface} ref={wave} className="page-hero__canvas" onReady={setFloaters} />
-              <div className="page-hero__boat" ref={boat}>
+              <div className="page-hero__boat" ref={boat} style={{ left: '80%' }}>
                 <Boat />
               </div>
               <div className="page-hero__shallows">

@@ -259,4 +259,19 @@
   .page-hero__boat {
     width: 64px;
   }
+  /* Ocean: fewer swimmers on small screens so the copy stays readable. */
+  .page-hero--deep .page-hero__extra {
+    display: none;
+  }
+  .page-hero--deep .page-hero__jelly--1 {
+    right: 4%;
+    top: 14%;
+    width: 40px;
+  }
+  .page-hero--deep .page-hero__jelly--2 {
+    display: none;
+  }
+  .page-hero--deep .page-hero__copy {
+    text-shadow: 0 2px 12px rgba(4, 40, 52, 0.55);
+  }
 }

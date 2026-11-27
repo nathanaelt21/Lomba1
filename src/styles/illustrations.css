@@ -430,7 +430,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glide,
+  /* The global reduced-motion rule ends every animation at once, which left
+     all travellers parked at their start point (the left edge). Freeze each
+     one instead at the point its negative delay selects, so the scene stays
+     spread out but nothing moves. */
+  .drift,
+  .swim,
+  .glide {
+    animation-duration: var(--dur, 60s) !important;
+    animation-iteration-count: infinite !important;
+    animation-play-state: paused !important;
+  }
+  .swim > * {
+    animation: none !important;
+  }
   .ill-jelly,
   .ill-jelly__tentacles,
   .ill-turtle__flipper,
