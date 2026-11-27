@@ -48,7 +48,6 @@
 .xalert,
 .xlocate,
 .xpanel,
-.xrecs,
 .xtoast {
   background: var(--glass);
   backdrop-filter: blur(14px) saturate(1.2);
@@ -717,121 +716,6 @@
   fill: #f2c94c;
 }
 
-/* Recommendations */
-.xrecs {
-  position: absolute;
-  left: calc(var(--panel-w) + var(--gap) * 2);
-  right: 250px;
-  bottom: var(--gap);
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 14px 16px 16px;
-  border-radius: 22px;
-}
-.xrecs.is-closed {
-  padding-bottom: 14px;
-}
-.xrecs__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-.xrecs__head h3 {
-  margin: 0;
-  font-size: var(--fs-base);
-}
-.xrecs__head p {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--ink-mute);
-}
-.xrecs__list {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.xrec {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  padding: 12px;
-  border-radius: 16px;
-  background: #fff;
-  border: 1px solid rgba(7, 59, 76, 0.07);
-}
-.xrec__main {
-  display: grid;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  color: inherit;
-}
-.xrec__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-}
-.xrec__top b {
-  font-family: var(--font-display);
-  font-size: var(--fs-sm);
-  line-height: 1.25;
-}
-.xrec__score {
-  flex: none;
-  display: grid;
-  place-items: center;
-  min-width: 34px;
-  height: 26px;
-  padding: 0 6px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--tone) 18%, white);
-  color: color-mix(in srgb, var(--tone) 70%, #073b4c);
-  font: 700 13px / 1 var(--font-display);
-}
-.xrec__meta {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-mute);
-}
-.xrec__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-.xrec__chips span {
-  --tone: #6b8d96;
-  padding: 2px 8px;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  background: color-mix(in srgb, var(--tone) 14%, white);
-  color: color-mix(in srgb, var(--tone) 70%, #073b4c);
-}
-.xrec__why {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: 700 11px / 1 var(--font-body);
-  color: var(--lagoon);
-  cursor: pointer;
-}
-.xrec__reason {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-
 /* Toast */
 .xtoast {
   position: absolute;
@@ -910,16 +794,101 @@
   font-weight: 600;
 }
 
-/* ---------- Medium screens: recommendations go full width ---------- */
+/* ---------- Motion ---------- */
+/* Panel content glides in whenever a new spot is picked or its data lands. */
+.xenter {
+  animation: xenter 0.45s var(--ease-out, ease-out) both;
+}
+@keyframes xenter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.xenter .xtile {
+  animation: xpop 0.5s var(--ease-bounce, ease-out) both;
+}
+.xenter .xtile:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.xenter .xtile:nth-child(3) {
+  animation-delay: 0.14s;
+}
+@keyframes xpop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(8px);
+  }
+}
+.xenter .xinsight,
+.xenter .xdetail__section {
+  animation: xenter 0.55s 0.18s var(--ease-out, ease-out) both;
+}
+.xspark path:last-of-type {
+  stroke-dasharray: 1200;
+  animation: xdraw 1.2s 0.2s var(--ease-out, ease-out) both;
+}
+@keyframes xdraw {
+  from {
+    stroke-dashoffset: 1200;
+  }
+}
+.xalert {
+  animation: xdrop 0.5s var(--ease-bounce, ease-out) both;
+}
+.xalert__icon {
+  animation: xshake 0.6s 0.5s ease-in-out 2;
+}
+@keyframes xdrop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.97);
+  }
+}
+@keyframes xshake {
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+.xtoast {
+  animation: xtoast 0.35s var(--ease-bounce, ease-out) both;
+}
+@keyframes xtoast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.95);
+  }
+}
+/* The picked pin drops onto the map. */
+.xmk.is-selected {
+  animation: xpin 0.55s var(--ease-bounce, ease-out) both;
+}
+@keyframes xpin {
+  from {
+    opacity: 0;
+    transform: translateY(-36px) rotate(-45deg) scale(0.6);
+  }
+  to {
+    transform: rotate(-45deg) scale(1.18);
+  }
+}
+.xdetail__actions button.is-on svg {
+  animation: xstar 0.5s var(--ease-bounce, ease-out);
+}
+@keyframes xstar {
+  40% {
+    transform: scale(1.4) rotate(-15deg);
+  }
+}
+.xsearch__menu {
+  animation: xenter 0.25s var(--ease-out, ease-out) both;
+}
+
+/* ---------- Medium screens ---------- */
 @media (max-width: 1180px) {
-  .xrecs {
-    right: var(--gap);
-    bottom: 88px;
-  }
-  .xrecs__list {
-    grid-template-columns: repeat(3, minmax(160px, 1fr));
-    overflow-x: auto;
-  }
   .xmap__back {
     display: none;
   }
@@ -994,8 +963,7 @@
     max-height: 132px;
     overflow: hidden;
   }
-  .xpanel,
-  .xrecs {
+  .xpanel {
     position: static;
     width: auto;
     max-width: none;
@@ -1034,24 +1002,10 @@
   .xdetail__name {
     font-size: 1.45rem;
   }
-  .xrecs {
-    padding: 4px 16px 20px;
-    border-top: 1px solid rgba(7, 59, 76, 0.08);
-  }
-  .xrecs__list {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 4px;
-  }
-  .xrec {
-    flex: 0 0 72%;
-    scroll-snap-align: start;
-  }
-  .xrecs::after {
+  .xpanel::after {
     content: '© kontributor OpenStreetMap · Data Open-Meteo';
     display: block;
-    margin-top: 12px;
+    margin-top: 14px;
     font-size: 10px;
     color: var(--ink-mute);
     text-align: center;

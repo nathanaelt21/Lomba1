@@ -1,9 +1,8 @@
 /**
  * Pure helpers for the explore map: weather wording, wind, distance,
- * the adaptive insight text and the "better places nearby" ranking.
+ * and the adaptive insight text.
  */
 import { ispuCategory } from '../../utils/ispu.js';
-import { getParameter, assessValue } from '../../data/parameters.js';
 import { stationStatus } from '../../utils/status.js';
 import { formatValue } from '../../utils/format.js';
 
@@ -37,7 +36,6 @@ export function distanceKm(a, b) {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
-export const formatKm = (d) => `${formatValue(d, d < 10 ? 1 : 0)} km`;
 
 // ---------- Status ----------------------------------------------------------
 export function exposureLabel(ispu) {
@@ -79,50 +77,4 @@ export function buildInsight(latest, wx) {
   }
   if (wx && wx.code >= 51) parts.push('Hujan membantu "mencuci" partikel dari udara, tetapi juga membawa limpasan kota ke laut.');
   return parts.join(' ');
-}
-
-// ---------- Recommendations -------------------------------------------------
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const STATUS_SCORE = { good: 92, watch: 68, poor: 42, none: 55 };
-
-/**
- * Rank other locations of the same domain by condition and distance.
- * Returns [{ latest, score, dist, reason, label }].
- */
-export function recommend(selected, list, limit = 3) {
-  if (!selected || !list?.length) return [];
-  const domain = selected.station.domain;
-  const here = selected.station;
-  const hereIspu = selected.values.ispu?.value;
-  return list
-    .filter((l) => l.station.domain === domain && l.station.id !== here.id)
-    .map((l) => {
-      const dist = distanceKm(here, l.station);
-      let score;
-      let reason;
-      let label;
-      if (domain === 'air') {
-        const ispu = l.values.ispu?.value ?? 150;
-        score = clamp(Math.round(100 - ispu * 0.35 - Math.min(dist, 40) * 0.6), 0, 100);
-        label = exposureLabel(ispu);
-        const diff = hereIspu ? Math.round(((hereIspu - ispu) / hereIspu) * 100) : 0;
-        reason =
-          `ISPU ${Math.round(ispu)} (${ispuCategory(ispu).id}). ` +
-          (diff > 2 ? `Sekitar ${diff}% lebih rendah dari lokasi ini. ` : diff < -2 ? `Sedikit lebih tinggi dari lokasi ini, tetapi dekat. ` : 'Mirip dengan lokasi ini. ') +
-          `Jaraknya ${formatKm(dist)}. ${l.station.kind ? `Jenis lokasi: ${l.station.kind.toLowerCase()}.` : ''}`;
-      } else {
-        const st = stationStatus(l);
-        score = clamp(Math.round(STATUS_SCORE[st.status] - Math.min(dist, 60) * 0.3), 0, 100);
-        label = st.label;
-        const doP = getParameter('do');
-        const doV = l.values.do?.value;
-        reason =
-          `${st.label}. ` +
-          (doV != null ? `Oksigen terlarut sekitar ${formatValue(doV, 1)} mg/L (${assessValue(doP, doV) === 'good' ? 'cukup untuk biota' : 'perlu dipantau'}, estimasi). ` : '') +
-          `Jaraknya ${formatKm(dist)} dari titik ini.`;
-      }
-      return { latest: l, score, dist, reason, label };
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
 }

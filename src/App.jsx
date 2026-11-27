@@ -1,6 +1,7 @@
 import { Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ScrollTrigger } from './animations/gsap.js';
+import { useRipple } from './animations/ripple.js';
 import Navbar from './components/layout/Navbar.jsx';
 import Footer from './components/layout/Footer.jsx';
 import Home from './pages/Home.jsx';
@@ -56,6 +57,7 @@ function PageFallback() {
 
 export default function App() {
   const location = useLocation();
+  useRipple();
   useEffect(() => {
     const id = setTimeout(clearChunkReloadFlag, 5000);
     return () => clearTimeout(id);

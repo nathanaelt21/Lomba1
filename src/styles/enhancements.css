@@ -612,3 +612,166 @@
 .corr-r__explain {
   margin: 4px 0 0;
 }
+
+/* ==========================================================================
+   Extra motion (scroll + buttons). Everything here is decorative: it only
+   hides content while `.anim-on` is present (set by useReveal when motion is
+   allowed), and the global reduced-motion rule switches it all off.
+   ========================================================================== */
+
+/* ---------- Scroll: section headings ---------- */
+.anim-on .section-heading .eyebrow::before,
+.anim-on .eyebrow:not(.in-view)::before {
+  transform-origin: left center;
+}
+.anim-on .eyebrow:not(.in-view)::before {
+  transform: scaleX(0);
+}
+.anim-on .eyebrow::before {
+  transition: transform 0.7s 0.15s var(--ease-bounce), width 0.7s 0.15s var(--ease-out);
+}
+.anim-on .eyebrow.in-view::before {
+  animation: eyebrow-glow 2.4s 0.8s ease-in-out 1;
+}
+@keyframes eyebrow-glow {
+  50% {
+    opacity: 1;
+    width: 34px;
+  }
+}
+/* Heading text slides up a touch after its eyebrow. */
+.anim-on .section-heading:not(.in-view) :is(h2, h3) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.anim-on .section-heading :is(h2, h3) {
+  transition: opacity 0.7s 0.1s var(--ease-out), transform 0.8s 0.1s var(--ease-out);
+}
+
+/* ---------- Buttons: ripple ---------- */
+.btn,
+.chip,
+.segmented button,
+.nav__link,
+.xicon-btn,
+.xempty__btn,
+.xdetail__actions button {
+  position: relative;
+  overflow: hidden;
+}
+.glossary-fab,
+.back-to-top,
+.xlocate {
+  overflow: hidden;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scale(0);
+  pointer-events: none;
+  animation: ripple 0.65s var(--ease-out) forwards;
+}
+.btn .ripple {
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.55);
+  opacity: 0.5;
+}
+.btn--light .ripple,
+.btn--ghost .ripple,
+.btn--coral .ripple {
+  background: rgba(7, 59, 76, 0.25);
+}
+@keyframes ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- Buttons: hover & press ---------- */
+/* Arrow icons drawn as raw SVG (not <Icon>) also nudge forward. */
+.btn > svg:last-child {
+  transition: transform var(--t-med) var(--ease-bounce);
+}
+.btn:hover > svg:last-child {
+  transform: translateX(4px);
+}
+.nav__link:active,
+.xicon-btn:active,
+.xlocate:active,
+.xempty__btn:active,
+.xdetail__actions button:active {
+  transform: scale(0.94);
+}
+.xicon-btn,
+.xlocate,
+.xempty__btn,
+.xdetail__actions button {
+  transition: transform var(--t-fast) var(--ease-bounce), background var(--t-fast), box-shadow var(--t-fast);
+}
+.xdetail__actions button:hover,
+.xempty__btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px -10px rgba(7, 59, 76, 0.45);
+}
+/* "Open map" call-to-action breathes gently to draw the eye. */
+.nav__cta {
+  animation: cta-breathe 4.5s 2s ease-in-out infinite;
+}
+.nav__cta:hover {
+  animation: none;
+}
+@keyframes cta-breathe {
+  0%,
+  70%,
+  100% {
+    box-shadow: var(--shadow-pop), 0 0 0 0 rgba(24, 166, 166, 0);
+  }
+  85% {
+    box-shadow: var(--shadow-pop), 0 0 0 8px rgba(24, 166, 166, 0.18);
+  }
+}
+/* Floating helpers. */
+.glossary-fab svg,
+.back-to-top svg {
+  transition: transform var(--t-med) var(--ease-bounce);
+}
+.glossary-fab:hover svg {
+  transform: rotate(-12deg) scale(1.1);
+}
+.back-to-top:hover svg {
+  animation: arrow-hop 0.7s var(--ease-out) infinite;
+}
+@keyframes arrow-hop {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+/* Keyboard focus: a soft pulse around the focused control. */
+:is(.btn, .chip, .nav__link, .xicon-btn):focus-visible {
+  animation: focus-pulse 1.6s ease-in-out infinite;
+}
+@keyframes focus-pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgba(24, 166, 166, 0.28);
+  }
+}
+
+/* ---------- Cards: icon bubbles bob on hover, links slide ---------- */
+.param-card:hover .icon-bubble,
+.action-card:hover .icon-bubble {
+  animation: bubble-bob 1.2s ease-in-out infinite;
+}
+@keyframes bubble-bob {
+  50% {
+    translate: 0 -3px;
+  }
+}
+.links li {
+  transition: transform var(--t-med) var(--ease-out);
+}
+.links li:hover {
+  transform: translateX(4px);
+}

@@ -20,7 +20,7 @@ import { getParameter, assessValue, parametersFor, STATUS_LABEL } from '../../da
 import { ispuCategory } from '../../utils/ispu.js';
 import { stationStatus, STATUS_HEX } from '../../utils/status.js';
 import { formatValue, formatDateTime } from '../../utils/format.js';
-import { weatherText, compass, buildInsight, recommend, formatKm, exposureLabel, distanceKm } from './exploreLogic.js';
+import { weatherText, compass, buildInsight, exposureLabel, distanceKm } from './exploreLogic.js';
 import './ExploreMap.css';
 
 const FAV_KEY = 'seair:favorites';
@@ -562,9 +562,7 @@ export default function ExploreMap() {
   const [target, setTarget] = useState(() => targetFromParams(params));
   const [refreshKey, setRefreshKey] = useState(0);
   const [alertOff, setAlertOff] = useState(false);
-  const [recsOpen, setRecsOpen] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(true);
-  const [whyOpen, setWhyOpen] = useState(null);
   const [compareOn, setCompareOn] = useState(false);
   const [compareId, setCompareId] = useState(null);
   const [favs, setFavs] = useState(readFavs);
@@ -605,7 +603,6 @@ export default function ExploreMap() {
 
   useEffect(() => {
     setCompareId(null);
-    setWhyOpen(null);
   }, [target]);
 
   useEffect(() => {
@@ -626,7 +623,6 @@ export default function ExploreMap() {
   const showAlert = !alertOff && alertIspu != null && alertIspu > 100;
   useEffect(() => setAlertOff(false), [alertSource?.station.id]);
 
-  const recs = useMemo(() => recommend(latest, all || [], 3), [latest, all]);
   const favId = target?.id;
   const isFav = favs.some((f) => f.id === favId);
 
@@ -769,12 +765,13 @@ export default function ExploreMap() {
         <Glyph name="locate" /> Gunakan lokasi saya
       </button>
 
-      {/* ---------- Dock: detail panel + recommendations ---------- */}
+      {/* ---------- Dock: detail panel ---------- */}
       <div className="xdock">
         <section id="xmap-panel" className="xpanel" aria-label="Detail lokasi" aria-live="polite">
           <button className="xpanel__handle" onClick={() => setSheetOpen((o) => !o)} aria-expanded={sheetOpen} aria-label={sheetOpen ? 'Ciutkan panel' : 'Buka panel'}>
             <span />
           </button>
+          <div className="xenter" key={target ? `${target.id}:${latest ? 'ready' : 'wait'}` : 'empty'}>
           {!target ? (
             <EmptyHint onLocate={locate} />
           ) : (
@@ -801,59 +798,8 @@ export default function ExploreMap() {
             }
           />
           )}
+          </div>
         </section>
-
-        {recs.length > 0 && (
-          <section className={`xrecs ${recsOpen ? '' : 'is-closed'}`} aria-label="Rekomendasi lokasi">
-            <header className="xrecs__head">
-              <div>
-                <h3>{latest.station.domain === 'air' ? 'Tempat dengan udara lebih sesuai' : 'Perairan dengan kondisi lebih baik'}</h3>
-                <p>Diurutkan dari kondisi {latest.station.domain === 'air' ? 'udara' : 'air laut'} dan jarak.</p>
-              </div>
-              <button className="xicon-btn xicon-btn--ghost" onClick={() => setRecsOpen((o) => !o)} aria-expanded={recsOpen} aria-label={recsOpen ? 'Ciutkan rekomendasi' : 'Buka rekomendasi'}>
-                <span className={recsOpen ? 'flip' : ''}>
-                  <Glyph name="chevron" />
-                </span>
-              </button>
-            </header>
-            {recsOpen && (
-              <div className="xrecs__list">
-                {recs.map((r) => {
-                  const s = r.latest.station;
-                  const st = stationStatus(r.latest);
-                  const temp = s.domain === 'air' ? wxById[s.id]?.temp : r.latest.values.temp?.value;
-                  return (
-                    <article key={s.id} className="xrec">
-                      <button className="xrec__main" onClick={() => pick(s)}>
-                        <span className="xrec__top">
-                          <b>{s.short || s.name}</b>
-                          <span className="xrec__score" style={{ '--tone': st.color }}>
-                            {r.score}
-                          </span>
-                        </span>
-                        <span className="xrec__meta">
-                          {formatKm(r.dist)} · {r.label}
-                        </span>
-                        <span className="xrec__chips">
-                          {s.domain === 'air' ? (
-                            <span style={{ '--tone': st.color }}>ISPU {Math.round(r.latest.values.ispu?.value ?? 0)}</span>
-                          ) : (
-                            <span style={{ '--tone': st.color }}>{STATUS_LABEL[st.status] || '—'}</span>
-                          )}
-                          {temp != null && <span>{formatValue(temp, s.domain === 'air' ? 0 : 1)}°C</span>}
-                        </span>
-                      </button>
-                      <button className="xrec__why" onClick={() => setWhyOpen(whyOpen === s.id ? null : s.id)} aria-expanded={whyOpen === s.id}>
-                        <Icon name="info" size={14} /> Mengapa dipilih?
-                      </button>
-                      {whyOpen === s.id && <p className="xrec__reason">{r.reason}</p>}
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
       </div>
 
       {toast && (
