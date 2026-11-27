@@ -43,7 +43,6 @@
 /* Shared glass surface */
 .xmap__brand,
 .xsearch,
-.xseg,
 .xicon-btn,
 .xmap__back,
 .xalert,
@@ -174,26 +173,6 @@
   color: var(--ink-mute);
 }
 
-.xseg {
-  display: flex;
-  padding: 4px;
-  border-radius: 16px;
-  flex: none;
-}
-.xseg button {
-  height: 38px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  font: 700 var(--fs-sm) / 1 var(--font-body);
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-.xseg button[aria-pressed='true'] {
-  background: var(--deep-ocean);
-  color: #fff;
-}
 .xicon-btn {
   display: grid;
   place-items: center;
@@ -324,6 +303,72 @@
 }
 .xpanel__handle {
   display: none;
+}
+
+/* Empty state */
+.xempty {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.xempty__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #a8dff0, #70d6ce);
+  color: var(--deep-ocean);
+  animation: xbob 2.4s ease-in-out infinite;
+}
+@keyframes xbob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.xempty h2 {
+  margin: 4px 0 0;
+  font-size: 1.4rem;
+}
+.xempty p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.xempty ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.xempty li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.xempty li svg {
+  color: var(--lagoon);
+}
+.xempty__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--deep-ocean);
+  color: #fff;
+  font: 700 13px / 1 var(--font-body);
+  cursor: pointer;
+}
+.xmap__leaflet {
+  cursor: crosshair;
 }
 
 /* Detail */
@@ -884,10 +929,7 @@
 @media (max-width: 760px) {
   .xmap {
     --gap: 10px;
-    --top-h: 102px;
-  }
-  .xmap__top {
-    flex-wrap: wrap;
+    --top-h: 48px;
   }
   .xmap__brand {
     width: 48px;
@@ -900,14 +942,6 @@
   .xsearch {
     flex: 1 1 0;
     max-width: none;
-  }
-  .xseg {
-    order: 3;
-    flex: 1 1 100%;
-  }
-  .xseg button {
-    flex: 1;
-    height: 34px;
   }
   .xalert {
     left: var(--gap);
@@ -923,7 +957,7 @@
     height: 34px;
   }
   .xctrl {
-    top: calc(var(--gap) + var(--top-h) + 70px);
+    top: calc(var(--gap) + var(--top-h) + 76px);
     gap: 6px;
   }
   .xctrl .xicon-btn:nth-child(3) {
@@ -935,7 +969,7 @@
     height: 42px;
   }
   .xlocate {
-    top: calc(var(--gap) + var(--top-h) + 70px + 2 * 48px);
+    top: calc(var(--gap) + var(--top-h) + 76px + 2 * 48px);
     bottom: auto;
     padding: 0;
     justify-content: center;

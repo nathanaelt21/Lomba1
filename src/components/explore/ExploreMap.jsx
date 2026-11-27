@@ -23,13 +23,7 @@ import { formatValue, formatDateTime } from '../../utils/format.js';
 import { weatherText, compass, buildInsight, recommend, formatKm, exposureLabel, distanceKm } from './exploreLogic.js';
 import './ExploreMap.css';
 
-const LAYERS = [
-  { key: 'combined', label: 'Gabungan' },
-  { key: 'air', label: 'Udara' },
-  { key: 'ocean', label: 'Laut' },
-];
 const FAV_KEY = 'seair:favorites';
-const DEFAULT_ID = 'priok-air';
 
 // ---------------------------------------------------------------------------
 // Small inline glyphs that the shared icon set does not have
@@ -111,7 +105,7 @@ function targetFromParams(params) {
   const lat = parseFloat(params.get('lat'));
   const lng = parseFloat(params.get('lng'));
   if (Number.isFinite(lat) && Number.isFinite(lng)) return makePlace({ lat, lng, name: params.get('name') || undefined });
-  return getStation(DEFAULT_ID);
+  return null;
 }
 
 function markerIcon(target, color, selected) {
@@ -422,7 +416,7 @@ function CompareBox({ latest, list, otherId, setOtherId, wxById }) {
 // ---------------------------------------------------------------------------
 // Search
 // ---------------------------------------------------------------------------
-function SearchBox({ layer, favs, onPick }) {
+function SearchBox({ favs, onPick }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [places, setPlaces] = useState([]);
@@ -455,7 +449,7 @@ function SearchBox({ layer, favs, onPick }) {
   }, []);
 
   const needle = q.trim().toLowerCase();
-  const stations = STATIONS.filter((s) => layer === 'combined' || s.domain === layer).filter(
+  const stations = STATIONS.filter(
     (s) => !needle || `${s.name} ${s.area}`.toLowerCase().includes(needle)
   );
 
@@ -534,12 +528,38 @@ function SearchBox({ layer, favs, onPick }) {
 }
 
 // ---------------------------------------------------------------------------
+// Empty state: shown until the user picks a spot
+// ---------------------------------------------------------------------------
+function EmptyHint({ onLocate }) {
+  return (
+    <div className="xempty">
+      <span className="xempty__icon">
+        <Icon name="pin" size={26} />
+      </span>
+      <h2>Pilih lokasi di peta</h2>
+      <p>Ketuk atau klik satu titik mana saja di peta. SEAIR akan menampilkan kualitas udara, cuaca, tren 24 jam, dan saran untuk lokasi itu.</p>
+      <ul>
+        <li>
+          <Icon name="search" size={15} /> Atau cari nama tempat di kotak pencarian
+        </li>
+        <li>
+          <Glyph name="locate" size={15} /> Atau pakai lokasi Anda sekarang
+        </li>
+      </ul>
+      <button className="xempty__btn" onClick={onLocate}>
+        <Glyph name="locate" size={16} /> Gunakan lokasi saya
+      </button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 export default function ExploreMap() {
   const [params, setParams] = useSearchParams();
+  // Nothing is selected until the user taps the map (or opens a shared link).
   const [target, setTarget] = useState(() => targetFromParams(params));
-  const [layer, setLayer] = useState('combined');
   const [refreshKey, setRefreshKey] = useState(0);
   const [alertOff, setAlertOff] = useState(false);
   const [recsOpen, setRecsOpen] = useState(true);
@@ -560,24 +580,28 @@ export default function ExploreMap() {
   }, [stationWx]);
   const byId = useMemo(() => Object.fromEntries((all || []).map((l) => [l.station.id, l])), [all]);
 
-  const placeState = useAsync(() => (target.place ? getPlaceLatest(target) : Promise.resolve(null)), [target, refreshKey]);
+  const isPlace = !!target?.place;
+  const placeState = useAsync(() => (isPlace ? getPlaceLatest(target) : Promise.resolve(null)), [target, refreshKey]);
   const { data: placeWx } = useAsync(
-    () => (target.place ? getWeather([target]).then((r) => r[0]).catch(() => null) : Promise.resolve(null)),
+    () => (isPlace ? getWeather([target]).then((r) => r[0]).catch(() => null) : Promise.resolve(null)),
     [target, refreshKey]
   );
-  const latest = target.place ? placeState.data : byId[target.id];
-  const wx = target.place ? placeWx : wxById[target.id];
-  const { data: trend } = useAsync(() => getTrend(target, target.domain === 'air' ? 'ispu' : 'temp', 24), [target, refreshKey]);
+  const latest = !target ? null : isPlace ? placeState.data : byId[target.id];
+  const wx = !target ? null : isPlace ? placeWx : wxById[target.id];
+  const { data: trend } = useAsync(
+    () => (target ? getTrend(target, target.domain === 'air' ? 'ispu' : 'temp', 24) : Promise.resolve(null)),
+    [target, refreshKey]
+  );
 
   // Keep the URL shareable.
   useEffect(() => {
-    const next = target.place
-      ? { lat: target.lat.toFixed(4), lng: target.lng.toFixed(4), name: target.name }
-      : target.id === DEFAULT_ID
-        ? {}
+    const next = !target
+      ? {}
+      : isPlace
+        ? { lat: target.lat.toFixed(4), lng: target.lng.toFixed(4), name: target.name }
         : { loc: target.id };
     setParams(next, { replace: true });
-  }, [target, setParams]);
+  }, [target, isPlace, setParams]);
 
   useEffect(() => {
     setCompareId(null);
@@ -592,6 +616,7 @@ export default function ExploreMap() {
 
   // The alert follows the air reading at (or nearest to) the selected spot.
   const alertSource = useMemo(() => {
+    if (!target) return null;
     if (latest?.station.domain === 'air') return latest;
     const air = (all || []).filter((l) => l.station.domain === 'air');
     if (!air.length) return null;
@@ -602,7 +627,7 @@ export default function ExploreMap() {
   useEffect(() => setAlertOff(false), [alertSource?.station.id]);
 
   const recs = useMemo(() => recommend(latest, all || [], 3), [latest, all]);
-  const favId = target.id;
+  const favId = target?.id;
   const isFav = favs.some((f) => f.id === favId);
 
   const pick = useCallback((t) => {
@@ -654,8 +679,6 @@ export default function ExploreMap() {
     setToast('Memuat data terbaru dari Open-Meteo…');
   };
 
-  const visible = STATIONS.filter((s) => layer === 'combined' || s.domain === layer);
-
   return (
     <div className={`xmap ${sheetOpen ? '' : 'is-sheet-closed'}`}>
       <a href="#xmap-panel" className="skip-link">
@@ -664,7 +687,7 @@ export default function ExploreMap() {
 
       <div className="xmap__map">
         <MapContainer
-          center={[target.lat, target.lng]}
+          center={target ? [target.lat, target.lng] : MAP_VIEWS.bay.center}
           zoom={MAP_VIEWS.bay.zoom}
           zoomControl={false}
           scrollWheelZoom
@@ -678,31 +701,18 @@ export default function ExploreMap() {
             maxZoom={19}
           />
           <MapBridge mapRef={mapRef} target={target} onPick={pickPoint} />
-          {visible.map((s) => {
-            const l = byId[s.id];
-            const st = l ? stationStatus(l) : { color: '#6b8d96', label: '' };
-            return (
-              <Marker
-                key={s.id}
-                position={[s.lat, s.lng]}
-                icon={markerIcon(s, st.color, !target.place && s.id === target.id)}
-                eventHandlers={{ click: () => pick(s) }}
-                keyboard
-                title={`${s.name} (${s.domain === 'air' ? 'udara' : 'laut'})`}
-              >
-                <Tooltip direction="top" offset={[0, -42]} className="xmk-tip">
-                  <strong>{s.short || s.name}</strong>
-                  <span>{st.label}</span>
-                </Tooltip>
-              </Marker>
-            );
-          })}
-          {target.place && (
+          {/* Only the location the user picked gets a pin. */}
+          {target && (
             <Marker
               position={[target.lat, target.lng]}
               icon={markerIcon(target, latest ? stationStatus(latest).color : '#2b8fb8', true)}
               zIndexOffset={1000}
-            />
+            >
+              <Tooltip direction="top" offset={[0, -42]} className="xmk-tip">
+                <strong>{target.short || target.name}</strong>
+                <span>{latest ? stationStatus(latest).label : 'Memuat…'}</span>
+              </Tooltip>
+            </Marker>
           )}
         </MapContainer>
       </div>
@@ -712,14 +722,7 @@ export default function ExploreMap() {
         <Link to="/" className="xmap__brand" aria-label="Beranda SEAIR">
           <Logo size={30} />
         </Link>
-        <SearchBox layer={layer} favs={favs} onPick={pick} />
-        <div className="xseg" role="group" aria-label="Lapisan peta">
-          {LAYERS.map((l) => (
-            <button key={l.key} aria-pressed={layer === l.key} onClick={() => setLayer(l.key)}>
-              {l.label}
-            </button>
-          ))}
-        </div>
+        <SearchBox favs={favs} onPick={pick} />
         <button className="xicon-btn" onClick={refresh} aria-label="Muat ulang data" title="Muat ulang data">
           <Glyph name="refresh" />
         </button>
@@ -772,18 +775,21 @@ export default function ExploreMap() {
           <button className="xpanel__handle" onClick={() => setSheetOpen((o) => !o)} aria-expanded={sheetOpen} aria-label={sheetOpen ? 'Ciutkan panel' : 'Buka panel'}>
             <span />
           </button>
+          {!target ? (
+            <EmptyHint onLocate={locate} />
+          ) : (
           <DetailPanel
             latest={latest}
             wx={wx}
             trend={trend}
-            loading={target.place ? placeState.loading : !all}
-            error={target.place ? placeState.error : null}
+            loading={isPlace ? placeState.loading : !all}
+            error={isPlace ? placeState.error : null}
             isFav={isFav}
             onFav={toggleFav}
             onShare={share}
-            onClose={target.id !== DEFAULT_ID ? () => pick(getStation(DEFAULT_ID)) : null}
+            onClose={() => setTarget(null)}
             compare={
-              latest && !target.place ? (
+              latest ? (
                 compareOn ? (
                   <CompareBox latest={latest} list={all || []} otherId={compareId} setOtherId={setCompareId} wxById={wxById} />
                 ) : (
@@ -794,6 +800,7 @@ export default function ExploreMap() {
               ) : null
             }
           />
+          )}
         </section>
 
         {recs.length > 0 && (
