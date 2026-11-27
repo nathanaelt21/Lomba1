@@ -163,3 +163,84 @@ export function MiniReef({ className = '' }) {
     </div>
   );
 }
+
+/** A tight school of small fish that swims as one unit. */
+const SCHOOL_LAYOUT = [
+  [0, 20],
+  [26, 4],
+  [24, 38],
+  [52, 18],
+  [50, 52],
+  [78, 6],
+  [76, 36],
+  [104, 22],
+  [100, 52],
+];
+export function FishSchool({ count = 7, size = 26, color = 'sky', className = '', style }) {
+  return (
+    <div className={`ill-school ${className}`} style={{ width: size * 5.4, height: size * 3, ...style }} aria-hidden="true">
+      {SCHOOL_LAYOUT.slice(0, count).map(([x, y], i) => (
+        <span key={i} style={{ left: (x / 26) * size, top: (y / 26) * size, width: size, '--bob-delay': `${-i * 0.37}s` }}>
+          <Fish color={color} style={{ width: '100%' }} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function Jellyfish({ color = '#F7B6D2', className = '', style }) {
+  return (
+    <svg viewBox="0 0 80 120" className={`ill-jelly ${className}`} style={style} aria-hidden="true">
+      <g className="ill-jelly__tentacles" stroke={color} strokeWidth="4" strokeLinecap="round" fill="none" opacity=".85">
+        <path d="M22 50 Q16 70 24 86 Q30 100 22 116" />
+        <path d="M34 52 Q40 72 32 90 Q28 104 36 114" />
+        <path d="M46 52 Q40 74 48 92 Q52 104 46 112" />
+        <path d="M58 50 Q64 70 56 88 Q50 100 58 110" />
+      </g>
+      <path d="M6 50 Q6 6 40 6 Q74 6 74 50 Q64 44 56 52 Q48 44 40 52 Q32 44 24 52 Q16 44 6 50z" fill={color} opacity=".9" />
+      <path d="M18 32 Q22 16 38 13" stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".6" />
+      <circle cx="30" cy="34" r="2.6" fill="#073B4C" />
+      <circle cx="50" cy="34" r="2.6" fill="#073B4C" />
+    </svg>
+  );
+}
+
+export function Turtle({ className = '', style }) {
+  return (
+    <svg viewBox="0 0 140 90" className={`ill-turtle ${className}`} style={style} aria-hidden="true">
+      <path className="ill-turtle__flipper" d="M86 40 Q104 14 124 18 Q112 34 92 50z" fill="#5BBF9A" />
+      <path d="M44 56 Q30 72 14 74 Q26 60 40 50z" fill="#5BBF9A" />
+      <path d="M86 58 Q102 76 118 76 Q108 62 92 52z" fill="#4DAE8A" />
+      <ellipse cx="120" cy="44" rx="15" ry="11" fill="#6ED0AA" />
+      <circle cx="126" cy="40" r="2.6" fill="#073B4C" />
+      <path d="M128 49 q-4 2 -8 0" stroke="#073B4C" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M22 52 Q30 14 70 14 Q108 14 112 52 Q70 66 22 52z" fill="#2B8F7B" />
+      <g fill="#4DB596">
+        <path d="M50 24 L62 18 L76 22 L74 36 L58 38z" />
+        <path d="M80 24 L94 28 L102 42 L88 48 L78 38z" />
+        <path d="M38 34 L52 40 L50 52 L32 50z" />
+        <path d="M58 42 L76 42 L80 54 L56 56z" />
+      </g>
+      <path d="M8 56 Q14 52 22 54" stroke="#4DAE8A" strokeWidth="6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function Starfish({ color = '#FFB37A', className = '', style }) {
+  return (
+    <svg viewBox="0 0 60 60" className={`ill-star ${className}`} style={style} aria-hidden="true">
+      <path
+        d="M30 4 Q34 20 38 22 Q54 20 56 24 Q44 32 42 36 Q48 52 44 56 Q34 46 30 46 Q26 46 16 56 Q12 52 18 36 Q16 32 4 24 Q6 20 22 22 Q26 20 30 4z"
+        fill={color}
+      />
+      <g fill="#fff" opacity=".55">
+        <circle cx="30" cy="16" r="1.8" />
+        <circle cx="44" cy="27" r="1.8" />
+        <circle cx="16" cy="27" r="1.8" />
+        <circle cx="38" cy="46" r="1.8" />
+        <circle cx="22" cy="46" r="1.8" />
+        <circle cx="30" cy="31" r="2.4" />
+      </g>
+    </svg>
+  );
+}

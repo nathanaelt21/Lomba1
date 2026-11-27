@@ -65,20 +65,97 @@
 .page-hero--deep .page-hero__lede {
   color: var(--on-dark-soft);
 }
-.page-hero__weed,
-.page-hero__coral {
+.page-hero--deep .swim {
+  z-index: 1;
+}
+.page-hero__jelly {
   position: absolute;
-  bottom: -6px;
+  width: 54px;
+  opacity: 0.8;
 }
-.page-hero__weed--1 {
-  right: 8%;
+.page-hero__jelly--1 {
+  right: 34%;
+  top: 22%;
 }
-.page-hero__weed--2 {
+.page-hero__jelly--2 {
+  right: 6%;
+  top: 46%;
+  width: 40px;
+  opacity: 0.6;
+  animation-delay: -2.2s;
+}
+.page-hero__seabed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 230px;
+  pointer-events: none;
+}
+.page-hero__sand {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -40px;
+  height: 80px;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, #0f5a6b, #0a4556);
+}
+.page-hero__rock,
+.page-hero__bed {
+  position: absolute;
+  bottom: -4px;
+}
+.page-hero__rock--1 {
+  left: 2%;
+  width: 180px;
+}
+.page-hero__rock--2 {
+  right: 18%;
+  width: 150px;
+}
+.page-hero__bed--w1 {
+  left: 6%;
+}
+.page-hero__bed--fan {
+  left: 12%;
+  width: 110px;
+  opacity: 0.8;
+}
+.page-hero__bed--c1 {
+  left: 22%;
+  width: 92px;
+}
+.page-hero__bed--w2 {
+  left: 30%;
+}
+.page-hero__bed--s1 {
+  left: 36%;
+  width: 34px;
+  bottom: 10px;
+}
+.page-hero__bed--brain {
+  left: 46%;
+  width: 110px;
+}
+.page-hero__bed--c2 {
   right: 26%;
+  width: 84px;
 }
-.page-hero__coral {
-  right: 15%;
-  width: 120px;
+.page-hero__bed--w3 {
+  right: 14%;
+}
+.page-hero__bed--c1,
+.page-hero__bed--c2 {
+  z-index: 1;
+}
+.page-hero__bed--s2 {
+  right: 9%;
+  width: 28px;
+  bottom: 14px;
+}
+.page-hero__bed--w4 {
+  right: 3%;
 }
 
 /* Surface */
@@ -96,6 +173,31 @@
   right: 0;
   bottom: 0;
   height: 48%;
+}
+/* Island sits on the far wave (layer 0 baseline = 34% of the wave box). */
+.page-hero__island {
+  position: absolute;
+  right: 30%;
+  bottom: calc(48% * 0.66 - 6px);
+  width: clamp(160px, 18vw, 260px);
+}
+.page-hero__boat {
+  position: absolute;
+  top: 0;
+  width: clamp(70px, 7vw, 110px);
+  will-change: transform;
+  z-index: 2;
+}
+.page-hero__shallows {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 1;
+}
+.page-hero__waves .leap {
+  z-index: 1;
 }
 .page-hero--surface .page-hero__inner {
   align-self: flex-start;

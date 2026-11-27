@@ -224,10 +224,6 @@ export default function HeroJourney() {
           <div className="world-horizon">
             <div className="world-horizon__inner">
               <Skyline />
-              <Hotspot title="Coastal emissions" placement="top" style={{ left: '72.2%', top: '34%' }}>
-                Industri, pelabuhan, dan lalu lintas di pesisir Jakarta melepaskan gas dan partikel. Angin bisa membawanya sampai
-                ke atas teluk.
-              </Hotspot>
             </div>
           </div>
 
@@ -274,9 +270,6 @@ export default function HeroJourney() {
             <EngineCanvas Engine={WaveSurface} ref={waveRef} className="world-surface__canvas" onReady={setFloaters} />
             <div className="world-floater" ref={boatRef} style={{ left: '20%' }}>
               <Boat />
-              <Hotspot title="Coastal livelihoods" placement="top" style={{ left: '50%', top: '-6px' }}>
-                Nelayan di sekitar Teluk Jakarta bergantung pada air yang bersih dan sehat untuk pangan dan penghasilan mereka.
-              </Hotspot>
             </div>
             <div className="world-floater world-floater--buoy" ref={buoyRef} style={{ left: '84%' }}>
               <Buoy />

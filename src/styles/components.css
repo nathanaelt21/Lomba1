@@ -142,6 +142,28 @@
   color: #ffb3a4;
   border-color: rgba(255, 146, 126, 0.5);
 }
+.demo-badge--live {
+  background: rgba(24, 166, 166, 0.14);
+  color: #087e8b;
+  border-color: rgba(24, 166, 166, 0.45);
+}
+.demo-badge--live.demo-badge--dark {
+  background: rgba(112, 214, 206, 0.16);
+  color: #9fe6df;
+  border-color: rgba(112, 214, 206, 0.5);
+}
+.demo-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-pulse 1.8s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
 
 /* ---------- Status pill (hero) ---------- */
 .status-pill {

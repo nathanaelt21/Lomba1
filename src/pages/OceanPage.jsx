@@ -70,7 +70,7 @@ export default function OceanPage() {
                 decimals={p.decimals}
                 reference={p.reference}
                 height={320}
-                ariaLabel={`${p.name} di setiap titik sampel, data demo`}
+                ariaLabel={`${p.name} di setiap titik sampel`}
               />
             )}
             <p className="tiny muted">
@@ -133,7 +133,7 @@ export default function OceanPage() {
                   <th>Satuan</th>
                   <th>Acuan (indikatif)</th>
                   <th>Dasar acuan</th>
-                  <th>{selected?.station.name || 'Lokasi terpilih'} (demo)</th>
+                  <th>{selected?.station.name || 'Lokasi terpilih'}</th>
                 </tr>
               </thead>
               <tbody>

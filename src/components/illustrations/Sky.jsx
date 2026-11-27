@@ -78,3 +78,66 @@ export function Bird({ className = '', style }) {
     </svg>
   );
 }
+
+/** Seagull: a chunkier bird with a white body, for scenes near the sea. */
+export function Seagull({ className = '', style }) {
+  return (
+    <svg viewBox="0 0 64 34" className={`ill-gull ${className}`} style={style} aria-hidden="true">
+      <g className="ill-gull__wings">
+        <path d="M30 18 Q18 2 2 10 Q16 12 26 22z" fill="#F8FCFA" stroke="#073B4C" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M34 18 Q46 2 62 10 Q48 12 38 22z" fill="#E9F7F2" stroke="#073B4C" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M2 10 Q6 9 9 10.5" stroke="#073B4C" strokeWidth="3" strokeLinecap="round" fill="none" />
+        <path d="M62 10 Q58 9 55 10.5" stroke="#073B4C" strokeWidth="3" strokeLinecap="round" fill="none" />
+      </g>
+      <ellipse cx="32" cy="21" rx="11" ry="6" fill="#F8FCFA" stroke="#073B4C" strokeWidth="2" />
+      <circle cx="42" cy="18" r="4.5" fill="#F8FCFA" stroke="#073B4C" strokeWidth="2" />
+      <path d="M46 18 l6 1.5 -6 1.5z" fill="#F4B860" />
+      <circle cx="43.4" cy="17.2" r="1" fill="#073B4C" />
+    </svg>
+  );
+}
+
+/**
+ * A loose flock of birds. `size` scales the whole group; each bird flaps on
+ * its own phase so the group never looks mechanical.
+ */
+const FLOCK_LAYOUT = [
+  [0, 18, 1],
+  [34, 4, 0.8],
+  [30, 34, 0.75],
+  [64, 0, 0.6],
+  [58, 46, 0.6],
+  [92, 22, 0.5],
+];
+export function Flock({ count = 5, size = 30, className = '', style }) {
+  return (
+    <div className={`ill-flock ${className}`} style={{ width: size * 4, height: size * 2.2, ...style }} aria-hidden="true">
+      {FLOCK_LAYOUT.slice(0, count).map(([x, y, s], i) => (
+        <span key={i} style={{ left: (x / 30) * size, top: (y / 30) * size, width: size * s, '--flap-delay': `${-i * 0.23}s` }}>
+          <Bird style={{ width: '100%' }} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Low distant island with palms, sits on the horizon line. */
+export function Island({ className = '', style }) {
+  return (
+    <svg viewBox="0 0 260 80" className={`ill-island ${className}`} style={style} aria-hidden="true">
+      <path d="M0 80 Q40 46 96 44 Q150 30 196 52 Q232 60 260 80z" fill="#9FD8CF" />
+      <path d="M30 80 Q70 58 118 56 Q170 50 220 80z" fill="#7CC7BC" />
+      <g stroke="#3B8F86" strokeWidth="4" strokeLinecap="round" fill="none">
+        <path d="M120 50 Q124 30 118 14" />
+        <path d="M150 46 Q150 32 156 20" />
+      </g>
+      <g fill="#3B8F86">
+        <path d="M118 14 q-16 -4 -24 6 q12 -2 24 -6z" />
+        <path d="M118 14 q14 -8 24 0 q-12 -1 -24 0z" />
+        <path d="M118 14 q-6 -12 2 -16 q-2 8 -2 16z" />
+        <path d="M156 20 q-14 -6 -22 2 q10 0 22 -2z" />
+        <path d="M156 20 q12 -8 22 -2 q-10 0 -22 2z" />
+      </g>
+    </svg>
+  );
+}

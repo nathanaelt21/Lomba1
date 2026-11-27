@@ -30,7 +30,7 @@ const PIPELINE = [
 
 const PRINCIPLES = [
   'Data asli harus selalu menampilkan sumber, waktu pengambilan, satuan, dan lokasinya.',
-  'Data demo selalu diberi label DATA DEMO dan tidak pernah disajikan sebagai data waktu nyata.',
+  'Data udara dan suhu laut diambil langsung dari Open-Meteo. Parameter laut yang belum tersedia di sana ditandai sebagai estimasi.',
   'Batas acuan bersifat indikatif dan disertai rujukannya, serta wajib dicek dengan teks resmi.',
   'Korelasi ditampilkan sebagai pola, bukan sebagai bukti sebab-akibat.',
   'Lokasi yang hanya perkiraan selalu ditandai sebagai perkiraan.',
@@ -103,7 +103,7 @@ export default function AboutPage() {
       <section id="sources" className="section section--tight band band--foam">
         <div className="container">
           <SectionHeading eyebrow="Data sources" title="Where the data will come from">
-            Mode saat ini: <b>{dataMode === 'demo' ? 'Data demo' : 'API langsung'}</b>. Belum ada sumber di bawah ini yang terhubung.
+            Mode saat ini: <b>{dataMode === 'demo' ? 'Data demo' : 'Live dari Open-Meteo'}</b>. Kualitas udara dan suhu permukaan laut sudah tersambung ke Open-Meteo; sumber resmi di bawah ini akan menyusul.
           </SectionHeading>
           <div className="table-wrap" data-reveal>
             <table className="ref-table">

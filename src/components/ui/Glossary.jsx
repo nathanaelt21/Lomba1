@@ -7,7 +7,7 @@ import { ISPU_CATEGORIES } from '../../utils/ispu.js';
 const TERMS = [
   { t: 'ISPU', g: 'Istilah umum', d: 'Indeks Standar Pencemar Udara: "rapor" kualitas udara dalam satu angka 0–500. Makin kecil makin bersih.' },
   { t: 'Baku mutu / acuan', g: 'Istilah umum', d: 'Batas yang ditetapkan pemerintah agar udara atau air dianggap aman. Di SEAIR ditampilkan sebagai garis putus-putus atau pita berwarna di grafik.' },
-  { t: 'DATA DEMO', g: 'Istilah umum', d: 'Angka contoh yang dibuat otomatis di browser Anda untuk memperlihatkan cara kerja SEAIR. Belum berasal dari alat ukur sungguhan.' },
+  { t: 'OPEN-METEO / LIVE', g: 'Istilah umum', d: 'Data kualitas udara dan suhu laut dari Open-Meteo yang diperbarui setiap jam. Parameter laut yang belum tersedia di Open-Meteo ditampilkan sebagai estimasi model SEAIR.' },
   { t: 'Stasiun / titik sampel', g: 'Istilah umum', d: 'Tempat alat ukur dipasang (di darat untuk udara) atau tempat air laut diambil untuk diperiksa.' },
   { t: 'Rata-rata harian / mingguan', g: 'Istilah umum', d: 'Semua nilai dalam satu hari (atau satu minggu) dijumlahkan lalu dibagi, sehingga naik-turun kecil tidak terlalu terlihat.' },
   { t: 'Korelasi (r)', g: 'Istilah umum', d: 'Angka −1 sampai +1 yang menunjukkan seberapa kompak dua data naik-turun bersama. Mendekati 0 berarti hampir tidak berhubungan. Korelasi bukan bukti sebab-akibat.' },

@@ -35,7 +35,7 @@ export default function MapPage() {
         <EnvMap initialLayer="combined" fullPage />
       </main>
       <p className="mappage__note">
-        Lokasi bersifat perkiraan dan semua nilai adalah data demo. Data peta © kontributor OpenStreetMap.
+        Lokasi bersifat perkiraan. Kualitas udara &amp; suhu laut: Open-Meteo (live); parameter laut lain: estimasi model. Data peta © kontributor OpenStreetMap.
       </p>
     </div>
   );

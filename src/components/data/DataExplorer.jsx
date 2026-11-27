@@ -183,7 +183,7 @@ export default function DataExplorer({ fixedDomain, initialStation, initialParam
               decimals={dec}
               period={period}
               reference={paramMeta.reference}
-              ariaLabel={`${paramMeta.name} di ${station?.name}, ${periods[period].label}, data demo`}
+              ariaLabel={`${paramMeta.name} di ${station?.name}, ${periods[period].label}`}
             />
           )}
         </div>

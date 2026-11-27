@@ -103,9 +103,9 @@ export default function InsightsPage() {
 
       <section className="section section--tight">
         <div className="container">
-          <SectionHeading eyebrow="Highlights" title="What the demo year shows">
-            Sorotan ini dihitung langsung dari data demo. Tujuannya menunjukkan cara SEAIR merangkum data asli nanti, jadi ini
-            bukan temuan tentang kondisi Teluk Jakarta.
+          <SectionHeading eyebrow="Highlights" title="What the past year shows">
+            Sorotan ini dihitung langsung dari data setahun terakhir: kualitas udara dari Open-Meteo, sedangkan parameter laut
+            selain suhu masih estimasi model SEAIR.
           </SectionHeading>
           <div className="insight-grid">
             {insights.data?.map((i, k) => (
@@ -195,9 +195,9 @@ export default function InsightsPage() {
                 labels={analysis.labels}
                 left={{ label: a.name, unit: a.unit, values: analysis.xs, color: SERIES_COLORS.air }}
                 right={{ label: o.short || o.name, unit: o.unit, values: analysis.ys, color: SERIES_COLORS.ocean }}
-                ariaLabel="Nilai mingguan udara dan laut selama satu tahun, data demo"
+                ariaLabel="Nilai mingguan udara dan laut selama satu tahun"
               />
-              <p className="tiny muted">Rata-rata mingguan selama 12 bulan terakhir · data demo yang dibuat di browser Anda.</p>
+              <p className="tiny muted">Rata-rata mingguan selama 12 bulan terakhir · udara dari Open-Meteo, laut sebagian estimasi model.</p>
             </div>
           )}
         </div>

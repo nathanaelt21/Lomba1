@@ -22,7 +22,7 @@ export default function Footer() {
             langit di atas Teluk Jakarta dan laut di bawahnya saling memengaruhi.
           </p>
           <p className="tiny footer__note">
-            Prototipe. Angka yang tampil adalah <strong>DATA DEMO</strong> sampai sumber resmi terhubung.
+            Data udara dan suhu laut dari <strong>Open-Meteo</strong>. Parameter laut lainnya masih estimasi model.
           </p>
         </div>
 

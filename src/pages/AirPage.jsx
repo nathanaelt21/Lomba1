@@ -97,7 +97,7 @@ export default function AirPage() {
             <h3>What each category means</h3>
             <IspuScale value={current?.values.ispu.value} showAdvice />
             <p className="tiny muted">
-              Kategori mengikuti PermenLHK P.14/2020. SEAIR menghitung ISPU ilustrasi hanya dari nilai demo PM2.5 dan PM10.
+              Kategori mengikuti PermenLHK P.14/2020. SEAIR menghitung ISPU dari rata-rata 24 jam PM2.5 dan PM10 Open-Meteo.
             </p>
           </div>
         </div>

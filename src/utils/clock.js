@@ -8,7 +8,7 @@
  * Ubah DEMO_DATE untuk mengganti tanggal, atau isi null untuk kembali
  * memakai tanggal asli.
  */
-export const DEMO_DATE = '2026-11-11';
+export const DEMO_DATE = null;
 
 const DAY = 864e5;
 const WIB = 7 * 3600e3;
