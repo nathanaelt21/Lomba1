@@ -26,7 +26,16 @@ import { getParameter, parametersFor } from '../data/parameters.js';
 import { getStation, stationsFor, STATIONS } from '../data/stations.js';
 import { illustrativeISPU } from '../utils/ispu.js';
 import { now } from '../utils/clock.js';
-import { hourly, isLiveParam, AIR_SOURCE, MARINE_SOURCE } from './openMeteo.js';
+import {
+  hourly,
+  airAt,
+  weatherAt,
+  geocode,
+  clearCache,
+  isLiveParam,
+  AIR_SOURCE,
+  MARINE_SOURCE,
+} from './openMeteo.js';
 
 const MODE = import.meta.env.VITE_DATA_MODE || 'live';
 
@@ -136,39 +145,40 @@ const live = {
     } catch {
       return base;
     }
-    if (!rows) return base;
-    const nowMs = Date.now();
-    // Last hour that is not in the future.
-    let last = -1;
-    for (let i = rows.t.length - 1; i >= 0; i--) if (rows.t[i] <= nowMs) { last = i; break; }
-    if (last < 0) return base;
-
-    const pick = (arr) => {
-      for (let i = last; i >= Math.max(0, last - 48); i--) if (valid(arr?.[i])) return { v: arr[i], t: rows.t[i] };
-      return null;
-    };
-    const values = { ...base.values };
-    let anyLive = false;
-    let tLive = 0;
-    parametersFor(station.domain).forEach((p) => {
-      if (!isLiveParam(station.domain, p.key)) return;
-      const hit = p.key === 'ispu' ? pick(ispuHourly(rows)) : pick(rows[p.key]);
-      if (!hit) return;
-      values[p.key] = { value: hit.v, unit: p.unit, t: hit.t, live: true };
-      anyLive = true;
-      tLive = Math.max(tLive, hit.t);
-    });
-    if (!anyLive) return base;
-    return {
-      ...base,
-      isDemo: false,
-      source: sourceFor(station.domain),
-      retrievedAt: nowMs,
-      values,
-      t: tLive,
-    };
+    return mergeLive(base, rows, station.domain);
   },
 };
+
+/** Index of the last hour that is not in the future, or -1. */
+function lastPastIndex(rows) {
+  const nowMs = Date.now();
+  for (let i = rows.t.length - 1; i >= 0; i--) if (rows.t[i] <= nowMs) return i;
+  return -1;
+}
+
+/** Overlay the newest live Open-Meteo values onto an estimate envelope. */
+function mergeLive(base, rows, domain) {
+  if (!rows) return base;
+  const last = lastPastIndex(rows);
+  if (last < 0) return base;
+  const pick = (arr) => {
+    for (let i = last; i >= Math.max(0, last - 48); i--) if (valid(arr?.[i])) return { v: arr[i], t: rows.t[i] };
+    return null;
+  };
+  const values = { ...base.values };
+  let anyLive = false;
+  let tLive = 0;
+  parametersFor(domain).forEach((p) => {
+    if (!isLiveParam(domain, p.key)) return;
+    const hit = p.key === 'ispu' ? pick(ispuHourly(rows)) : pick(rows[p.key]);
+    if (!hit) return;
+    values[p.key] = { value: hit.v, unit: p.unit, t: hit.t, live: true };
+    anyLive = true;
+    tLive = Math.max(tLive, hit.t);
+  });
+  if (!anyLive) return base;
+  return { ...base, isDemo: false, source: sourceFor(domain), retrievedAt: Date.now(), values, t: tLive };
+}
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -202,3 +212,71 @@ export const getLatest = (stationId, at) => latest(stationId, at);
 export const getLatestAll = (domain, at) =>
   Promise.all((domain ? stationsFor(domain) : STATIONS).map((s) => latest(s.id, at)));
 export const getStations = async (domain) => (domain ? stationsFor(domain) : STATIONS);
+
+// ---------------------------------------------------------------------------
+// Free points (search results, "my location", map clicks)
+// ---------------------------------------------------------------------------
+
+/** A station-like object for any coordinate, so the map can treat it the same way. */
+export const makePlace = ({ lat, lng, name, area }) => ({
+  id: `pt:${lat.toFixed(4)},${lng.toFixed(4)}`,
+  domain: 'air',
+  place: true,
+  name: name || 'Titik pilihan',
+  area: area || `${lat.toFixed(3)}, ${lng.toFixed(3)}`,
+  lat,
+  lng,
+  kind: 'Lokasi pilihan',
+  reference: 'Model kualitas udara Open-Meteo pada titik ini',
+});
+
+/** Latest air values for any point. Throws if Open-Meteo is unreachable (no estimate exists for free points). */
+export async function getPlaceLatest(place) {
+  const rows = await airAt(place.lat, place.lng);
+  const base = { isDemo: false, source: AIR_SOURCE, retrievedAt: Date.now(), location: locationOf(place), station: place, values: {}, t: 0 };
+  const merged = mergeLive(base, rows, 'air');
+  if (!merged.t) throw new Error('Open-Meteo tidak punya data untuk titik ini');
+  // Fill any missing pollutant with null so the UI can show "—".
+  parametersFor('air').forEach((p) => {
+    if (!merged.values[p.key]) merged.values[p.key] = { value: null, unit: p.unit, t: merged.t, live: false };
+  });
+  return merged;
+}
+
+/**
+ * Hourly trend of the last `hours` for a station or free point.
+ * Returns [{ t, v }] (live) or an estimate series when the parameter has no live source.
+ */
+export async function getTrend(target, key, hours = 24) {
+  const domain = target.domain;
+  if (MODE !== 'demo' && isLiveParam(domain, key)) {
+    try {
+      const rows = target.place ? await airAt(target.lat, target.lng) : await hourly(target, 'recent');
+      if (rows) {
+        const values = key === 'ispu' ? ispuHourly(rows) : rows[key] || [];
+        const last = lastPastIndex(rows);
+        const pts = [];
+        for (let i = Math.max(0, last - hours + 1); i <= last; i++) if (valid(values[i])) pts.push({ t: rows.t[i], v: values[i] });
+        if (pts.length > 1) return { live: true, points: pts };
+      }
+    } catch {
+      /* fall through to estimate */
+    }
+  }
+  if (target.place) return { live: false, points: [] };
+  const end = now();
+  const pts = [];
+  for (let k = hours - 1; k >= 0; k--) {
+    const t = Math.floor(end / HOUR) * HOUR - k * HOUR;
+    pts.push({ t, v: demoValueAt(target.id, key, t, true) });
+  }
+  return { live: false, points: pts };
+}
+
+/** Current weather for a list of stations/points (same order). */
+export const getWeather = (points) => weatherAt(points.map((p) => ({ lat: p.lat, lng: p.lng })));
+
+/** Forget cached Open-Meteo responses so the next request fetches fresh data. */
+export const refreshData = () => clearCache();
+
+export { geocode };

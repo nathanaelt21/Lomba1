@@ -8,7 +8,7 @@ export const STATUS_HEX = { good: '#2fae8f', watch: '#f2b84b', poor: '#e5654f', 
 export function stationStatus(latest) {
   const { station, values } = latest;
   if (station.domain === 'air') {
-    const v = values.ispu.value;
+    const v = Math.round(values.ispu.value);
     const cat = ispuCategory(v);
     return {
       status: cat.key === 'good' ? 'good' : cat.key === 'moderate' ? 'watch' : 'poor',

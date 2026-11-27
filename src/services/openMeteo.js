@@ -96,6 +96,95 @@ function loadDomain(domain, span) {
   return job;
 }
 
+/** Drop every cached response (used by the map's refresh button). */
+export function clearCache() {
+  cache.clear();
+}
+
+const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+const GEO_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+export const WEATHER_SOURCE = { id: 'open-meteo-weather', name: 'Open-Meteo Weather API' };
+
+const pointKey = (lat, lng) => `${lat.toFixed(3)},${lng.toFixed(3)}`;
+
+function cached(key, make) {
+  if (cache.has(key)) return cache.get(key);
+  const job = make().catch((err) => {
+    cache.delete(key);
+    throw err;
+  });
+  cache.set(key, job);
+  return job;
+}
+
+/**
+ * Current weather for one or many points in a single request.
+ * Resolves to [{ temp, humidity, wind, windDir, code, t }] in the same order.
+ */
+export function weatherAt(points) {
+  const key = `wx:${points.map((p) => pointKey(p.lat, p.lng)).join('|')}`;
+  return cached(key, async () => {
+    const p = new URLSearchParams({
+      latitude: points.map((x) => x.lat).join(','),
+      longitude: points.map((x) => x.lng).join(','),
+      current: 'temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code',
+      wind_speed_unit: 'kmh',
+      timeformat: 'unixtime',
+      timezone: 'GMT',
+    });
+    const json = await fetchJson(`${FORECAST_URL}?${p}`);
+    const list = Array.isArray(json) ? json : [json];
+    return list.map((r) => {
+      const c = r.current || {};
+      return {
+        temp: c.temperature_2m,
+        humidity: c.relative_humidity_2m,
+        wind: c.wind_speed_10m,
+        windDir: c.wind_direction_10m,
+        code: c.weather_code,
+        t: (c.time || 0) * 1000,
+      };
+    });
+  });
+}
+
+/** Hourly air quality (last ~2 days) for any point: { t: ms[], pm25: [], ... }. */
+export function airAt(lat, lng) {
+  return cached(`aq:${pointKey(lat, lng)}`, async () => {
+    const p = new URLSearchParams({
+      latitude: String(lat),
+      longitude: String(lng),
+      hourly: Object.values(AIR_VARS).join(','),
+      past_days: '2',
+      forecast_days: '1',
+      timeformat: 'unixtime',
+      timezone: 'GMT',
+    });
+    const h = (await fetchJson(`${AQ_URL}?${p}`)).hourly;
+    const row = { t: h.time.map((x) => x * 1000) };
+    Object.entries(AIR_VARS).forEach(([k, v]) => {
+      row[k] = h[v] || [];
+    });
+    return row;
+  });
+}
+
+/** Place search (Open-Meteo geocoding), biased to Indonesia. */
+export async function geocode(query) {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  return cached(`geo:${q.toLowerCase()}`, async () => {
+    const p = new URLSearchParams({ name: q, count: '6', language: 'id', format: 'json', countryCode: 'ID' });
+    const json = await fetchJson(`${GEO_URL}?${p}`);
+    return (json.results || []).map((r) => ({
+      name: r.name,
+      area: [r.admin2, r.admin1].filter(Boolean).join(', ') || r.country || '',
+      lat: r.latitude,
+      lng: r.longitude,
+    }));
+  });
+}
+
 export const isLiveParam = (domain, key) =>
   domain === 'air' ? key === 'ispu' || key in AIR_VARS : key in MARINE_VARS;
 
