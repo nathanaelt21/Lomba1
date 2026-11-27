@@ -225,7 +225,38 @@
   .page-hero--surface .page-hero__copy {
     padding-bottom: 0;
   }
+  /* Keep the sea scene below the copy instead of behind it. */
   .page-hero--surface {
-    padding-bottom: 32vh;
+    min-height: 0;
+    padding-bottom: 200px;
+  }
+  .page-hero--surface .page-hero__waves {
+    height: 190px;
+  }
+  .page-hero--surface .page-hero__island {
+    right: 6%;
+    bottom: calc(190px * 0.66 - 4px);
+    width: 120px;
+  }
+  .page-hero--surface .page-hero__sun--low {
+    top: auto;
+    bottom: calc(190px * 0.66 + 14px);
+    right: auto;
+    left: 8%;
+    width: 72px;
+  }
+  /* Fewer flyers on small screens so they don't cross the text. */
+  .page-hero--surface .glide:not(.page-hero__flyer),
+  .page-hero--sky .glide:not(.page-hero__flyer) {
+    display: none;
+  }
+  .page-hero--surface .page-hero__flyer {
+    top: calc(100% - 190px * 0.66 - 62px) !important;
+  }
+  .page-hero--sky .page-hero__flyer {
+    top: 8% !important;
+  }
+  .page-hero__boat {
+    width: 64px;
   }
 }

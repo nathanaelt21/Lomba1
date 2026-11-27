@@ -101,7 +101,7 @@ export default function PageHero({ variant = 'surface', eyebrow, title, children
             <div className="drift" style={{ top: '70%', '--dur': '150s', '--delay': '-40s' }}>
               <Cloud shape="c" style={{ width: 150, opacity: 0.7 }} />
             </div>
-            <div className="glide" style={{ top: '26%', '--dur': '38s', '--delay': '-12s' }}>
+            <div className="glide page-hero__flyer" style={{ top: '26%', '--dur': '38s', '--delay': '-12s' }}>
               <Flock size={26} count={6} />
             </div>
             <div className="glide glide--left" style={{ top: '60%', '--dur': '46s', '--delay': '-30s' }}>
@@ -163,7 +163,7 @@ export default function PageHero({ variant = 'surface', eyebrow, title, children
               <Cloud shape="b" style={{ width: 140, opacity: 0.65 }} />
             </div>
             <Sun className="page-hero__sun page-hero__sun--low" />
-            <div className="glide" style={{ top: '20%', '--dur': '42s', '--delay': '-8s' }}>
+            <div className="glide page-hero__flyer" style={{ top: '20%', '--dur': '42s', '--delay': '-8s' }}>
               <Flock size={24} count={6} />
             </div>
             <div className="glide glide--left" style={{ top: '40%', '--dur': '50s', '--delay': '-26s' }}>
